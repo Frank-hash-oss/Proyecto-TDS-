@@ -1,6 +1,7 @@
 package gestiongastos.servicio;
 
 import java.time.LocalDate;
+import java.time.Month;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -18,7 +19,33 @@ public class FiltroGastos {
             throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la final");
         }
 
-        return gastos.stream().filter(gasto ->!gasto.getFecha().isBefore(fechaInicio) && !gasto.getFecha().isAfter(fechaFin)).collect(Collectors.toList());
+        return gastos.stream()
+        		.filter(gasto ->!gasto.getFecha().isBefore(fechaInicio) && !gasto.getFecha().isAfter(fechaFin))
+        		.collect(Collectors.toList());
     }
+    
+    public List<Gasto> filtrar(List<Gasto> gastos, List<Month> meses, List<Long> idsCategorias, LocalDate fechaInicio, LocalDate fechaFin){
+    	
+    	if (gastos == null || meses == null || idsCategorias == null) {
+    		throw new IllegalArgumentException("No puede haber gastos ni meses nulos");
+    	}
+    	
+    	if ((fechaInicio == null) != (fechaFin == null)) {
+    	    throw new IllegalArgumentException("El intervalo requiere una fecha inicial y una final");
+    	}
+
+    	if (fechaInicio != null && fechaInicio.isAfter(fechaFin)) {
+    	    throw new IllegalArgumentException("La fecha inicial no puede ser posterior a la final");
+    	}
+
+    	
+    	return gastos.stream()
+    			 .filter(gasto -> meses.isEmpty() || meses.contains(gasto.getFecha().getMonth()))
+    			 .filter(gasto -> idsCategorias.isEmpty() || idsCategorias.contains(gasto.getCategoria().getId()))
+    			 .filter(gasto -> fechaInicio == null || (!gasto.getFecha().isBefore(fechaInicio)
+    					 								&& !gasto.getFecha().isAfter(fechaFin)))    			 
+    			 .toList();
+    	
+    } 
     
 }
