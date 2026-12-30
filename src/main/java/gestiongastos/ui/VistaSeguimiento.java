@@ -323,4 +323,8 @@ public class VistaSeguimiento {
     private interface Accion {
         void ejecutar() throws ErrorPersistenciaException;
     }
+    
+    public Gasto getGastoSeleccionado() {
+        return tablaGastos.getSelectionModel().getSelectedItem();
+    }
 }
