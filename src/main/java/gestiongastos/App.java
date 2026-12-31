@@ -2,6 +2,7 @@ package gestiongastos;
 
 import gestiongastos.ui.FormularioCategoria;
 import gestiongastos.ui.VistaSeguimiento;
+import gestiongastos.ui.VistaCuentas;
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
@@ -74,10 +75,16 @@ public class App extends Application {
                 }
             });
             
+            Button cuentas = new Button("Cuentas e importación");
+            cuentas.setOnAction(evento -> {
+                VistaCuentas.mostrar(ventana, configuracion.getCuentas());
+                vista.actualizar();
+            });
+
             HBox barra = new HBox(10);
             barra.setPadding(new Insets(10));
             barra.getChildren().addAll(
-                    nuevaCategoria, nuevoGasto, editarGasto, eliminarGasto);
+                    nuevaCategoria, nuevoGasto, editarGasto, eliminarGasto, cuentas);
 
             BorderPane contenido = new BorderPane();
             contenido.setTop(barra);

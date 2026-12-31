@@ -9,6 +9,8 @@ public class Gasto {
 	    private BigDecimal cantidad;
 	    private LocalDate fecha;
 	    private Categoria categoria;
+	    private String cuenta;
+	    private String pagador;
 
 	    public Gasto(long id, BigDecimal cantidad,
 	                 LocalDate fecha, Categoria categoria) {
@@ -64,4 +66,19 @@ public class Gasto {
 	        this.categoria = categoria;
 	    }
 	
+	    public void asignarCuenta(String cuenta, String pagador) {
+	        if (cuenta == null || cuenta.isBlank() || pagador == null || pagador.isBlank()) {
+	            throw new IllegalArgumentException("La cuenta y el pagador son obligatorios");
+	        }
+	        this.cuenta = cuenta.trim();
+	        this.pagador = pagador.trim();
+	    }
+
+	    public String getCuenta() {
+	        return cuenta;
+	    }
+
+	    public String getPagador() {
+	        return pagador;
+	    }
 }

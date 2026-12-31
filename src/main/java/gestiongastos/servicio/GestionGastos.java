@@ -116,6 +116,10 @@ public class GestionGastos {
                 categoria
         );
 
+        if (anterior.getCuenta() != null) {
+            modificado.asignarCuenta(anterior.getCuenta(), anterior.getPagador());
+        }
+
         Gasto guardado = gastos.updateGasto(modificado);
 
         comprobarAlertas(fechaAnterior, guardado.getFecha());

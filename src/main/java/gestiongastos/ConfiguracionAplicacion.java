@@ -1,6 +1,8 @@
 package gestiongastos;
 
 import java.nio.file.Path;
+import gestiongastos.adapters.repository.impl.CuentaRepositorySQLite;
+import gestiongastos.servicio.GestionCuentas;
 
 import gestiongastos.adapters.repository.CategoriaRepository;
 import gestiongastos.adapters.repository.GastoRepository;
@@ -17,6 +19,7 @@ public class ConfiguracionAplicacion {
 
     private final Path baseDatos;
     private final GestionGastos gestion;
+    private final GestionCuentas cuentas;
     private final SeguimientoGastos seguimiento;
 
     private ConfiguracionAplicacion() throws ErrorPersistenciaException {
@@ -34,6 +37,7 @@ public class ConfiguracionAplicacion {
         gestion = new GestionGastos(
                 gastos, categorias, seguimiento);
         
+        cuentas = new GestionCuentas(new CuentaRepositorySQLite(baseDatos), seguimiento);
         crearCategoriasIniciales();
     }
 
@@ -53,6 +57,10 @@ public class ConfiguracionAplicacion {
 
     public SeguimientoGastos getSeguimiento() {
         return seguimiento;
+    }
+
+    public GestionCuentas getCuentas() {
+        return cuentas;
     }
 
     public Path getBaseDatos() {
