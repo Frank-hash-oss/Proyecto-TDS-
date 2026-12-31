@@ -23,16 +23,18 @@ public class GastoRepositorySQLite implements GastoRepository {
     private final ConexionSQLite conexion;
 
     private static final String CONSULTA = """
-            SELECT g.id, g.cantidad_centimos, g.fecha,
+            SELECT p.cuenta, p.pagador, g.id, g.cantidad_centimos, g.fecha,
                    c.id AS categoria_id, c.nombre AS categoria_nombre
             FROM gastos g
             JOIN categorias c ON g.categoria_id = c.id
+            LEFT JOIN pagos_compartidos p ON p.gasto_id = g.id
             """;
 
     public GastoRepositorySQLite(Path archivo)
             throws ErrorPersistenciaException {
 
         conexion= new ConexionSQLite(archivo);
+        CuentaRepositorySQLite.crearTablas(conexion);
         crearTabla();
     }
 
@@ -52,6 +54,13 @@ public class GastoRepositorySQLite implements GastoRepository {
                 Statement sentencia=acceso.createStatement()) {
 
             sentencia.executeUpdate(sql);
+            sentencia.executeUpdate("""
+                    CREATE TABLE IF NOT EXISTS pagos_compartidos (
+                        gasto_id INTEGER PRIMARY KEY REFERENCES gastos(id) ON DELETE CASCADE,
+                        cuenta TEXT NOT NULL,
+                        pagador TEXT NOT NULL,
+                        FOREIGN KEY(cuenta, pagador) REFERENCES participantes(cuenta, nombre))
+                    """);
 
         } catch (SQLException error) {
             throw new ErrorPersistenciaException(error);
@@ -114,24 +123,10 @@ public class GastoRepositorySQLite implements GastoRepository {
             throws ElementoExistenteException, ErrorPersistenciaException {
 
         validarGasto(gasto);
-        long centimos =convertirACentimos(gasto.getCantidad());
-
-        String sql = """
-                INSERT INTO gastos
-                    (id, cantidad_centimos, fecha, categoria_id)
-                VALUES (?, ?, ?, ?)
-                """;
-
-        try (Connection acceso = conexion.abrir();
-                PreparedStatement sentencia = acceso.prepareStatement(sql)) {
-
-            sentencia.setLong(1, gasto.getId());
-            sentencia.setLong(2, centimos);
-            sentencia.setString(3, gasto.getFecha().toString());
-            sentencia.setLong(4, gasto.getCategoria().getId());
-
-            sentencia.executeUpdate();
-
+        try (Connection acceso = conexion.abrir()) {
+            acceso.setAutoCommit(false);
+            insertar(acceso, gasto, gasto.getId(), gasto.getCategoria().getId());
+            acceso.commit();
         } catch (SQLException error) {
             String mensaje = error.getMessage();
 
@@ -148,6 +143,33 @@ public class GastoRepositorySQLite implements GastoRepository {
     }
 
     
+    static void insertar(Connection acceso, Gasto gasto, Long id, long categoriaId) throws SQLException {
+        String sql = """
+                INSERT INTO gastos(id, cantidad_centimos, fecha, categoria_id)
+                VALUES (?, ?, ?, ?) RETURNING id
+                """;
+        long guardado;
+        try (PreparedStatement sentencia = acceso.prepareStatement(sql)) {
+            sentencia.setObject(1, id);
+            sentencia.setLong(2, convertirACentimos(gasto.getCantidad()));
+            sentencia.setString(3, gasto.getFecha().toString());
+            sentencia.setLong(4, categoriaId);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                resultado.next();
+                guardado = resultado.getLong(1);
+            }
+        }
+        if (gasto.getCuenta() != null) {
+            String pago = "INSERT INTO pagos_compartidos(gasto_id, cuenta, pagador) VALUES (?, ?, ?)";
+            try (PreparedStatement sentencia = acceso.prepareStatement(pago)) {
+                sentencia.setLong(1, guardado);
+                sentencia.setString(2, gasto.getCuenta());
+                sentencia.setString(3, gasto.getPagador());
+                sentencia.executeUpdate();
+            }
+        }
+    }
+
     @Override
     public Gasto updateGasto(Gasto gasto)
             throws ErrorPersistenciaException {
@@ -213,15 +235,19 @@ public class GastoRepositorySQLite implements GastoRepository {
 
         LocalDate fecha = LocalDate.parse(resultado.getString("fecha"));
 
-        return new Gasto(
+        Gasto gasto = new Gasto(
                 resultado.getLong("id"),
                 cantidad,
                 fecha,
                 categoria
         );
+        if (resultado.getString("cuenta") != null) {
+            gasto.asignarCuenta(resultado.getString("cuenta"), resultado.getString("pagador"));
+        }
+        return gasto;
     }
 
-    private long convertirACentimos(BigDecimal cantidad) {
+    private static long convertirACentimos(BigDecimal cantidad) {
         try {
             return cantidad.movePointRight(2).longValueExact();
         } catch (ArithmeticException error) {

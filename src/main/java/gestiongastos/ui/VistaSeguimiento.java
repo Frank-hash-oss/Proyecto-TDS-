@@ -108,6 +108,8 @@ public class VistaSeguimiento {
 
         tablaGastos.getColumns().add(columna("Fecha", Gasto::getFecha, fecha -> fecha.format(FECHA)));
         tablaGastos.getColumns().add(columna("Categoría", gasto -> gasto.getCategoria().getNombre()));
+        tablaGastos.getColumns().add(columna("Cuenta", g -> g.getCuenta() == null ? "Personal" : g.getCuenta()));
+        tablaGastos.getColumns().add(columna("Pagador", g -> g.getPagador() == null ? "" : g.getPagador()));
         tablaGastos.getColumns().add(columna("Importe", Gasto::getCantidad, VistaSeguimiento::moneda));
 
         tablaAlertas.getColumns().add(columna("Periodo", alerta -> alerta.periodicidad().toString()));

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="gestiongastos.ui.VistaCuentas"
+      spacing="14" prefWidth="850" prefHeight="575" style="-fx-background-color: #f4f7fa; -fx-font-size: 14;">
+    <padding><Insets top="22" bottom="22" left="24" right="24"/></padding>
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <Label text="Cuentas compartidas" style="-fx-font-size: 23; -fx-font-weight: bold; -fx-text-fill: #193456;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Importar CSV…" onAction="#importar"/>
+    </HBox>
+    <TitledPane text="Nueva cuenta" expanded="false">
+        <VBox spacing="9">
+            <HBox spacing="8">
+                <TextField fx:id="nombre" promptText="Nombre de la cuenta"/>
+                <TextField fx:id="personas" promptText="Personas, por ejemplo Raquel, Luis, María" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <TextField fx:id="porcentajes" promptText="Porcentajes, por ejemplo 40, 30, 30" prefWidth="270"/>
+                <Label text="En blanco para repartir a partes iguales."/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Crear cuenta" onAction="#crearCuenta"/>
+            </HBox>
+            <Label text="Los participantes son definitivos. Usa punto para los decimales de los porcentajes."/>
+        </VBox>
+    </TitledPane>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Cuenta"/>
+        <ComboBox fx:id="cuentas" promptText="Crea una cuenta o importa un CSV" prefWidth="310"/>
+        <Label fx:id="reparto"/>
+    </HBox>
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <VBox spacing="6" prefWidth="310">
+            <Label text="Saldos · positivo indica dinero a favor"/>
+            <ListView fx:id="saldos" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox spacing="6" HBox.hgrow="ALWAYS">
+            <Label text="Gastos de la cuenta"/>
+            <ListView fx:id="movimientos" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </HBox>
+    <Label text="Registrar gasto compartido" style="-fx-font-weight: bold;"/>
+    <HBox spacing="8">
+        <ComboBox fx:id="pagador" promptText="Pagador" prefWidth="160"/>
+        <TextField fx:id="importe" promptText="Importe €" prefWidth="106"/>
+        <TextField fx:id="categoria" promptText="Categoría" HBox.hgrow="ALWAYS"/>
+        <DatePicker fx:id="fecha" prefWidth="155" editable="false"/>
+        <Button text="Añadir gasto" onAction="#registrar" style="-fx-background-color: #19675f; -fx-text-fill: white;"/>
+    </HBox>
+    <Label fx:id="resumen" style="-fx-text-fill: #36546e;"/>
+</VBox>
